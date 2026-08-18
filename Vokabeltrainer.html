@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vokabeltrainer – Legal now! (WRF ReNo)</title>
+<style>
+  :root{
+    --bg:#f4f6fb;
+    --card:#ffffff;
+    --ink:#1e2433;
+    --ink-soft:#5b6478;
+    --primary:#2d5bd7;
+    --primary-dark:#1e3fa0;
+    --accent:#0f9d78;
+    --danger:#d64545;
+    --border:#e1e5ef;
+    --radius:14px;
+    --shadow:0 2px 10px rgba(30,36,51,0.06), 0 1px 2px rgba(30,36,51,0.08);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    min-height:100vh;
+    line-height:1.45;
+  }
+  .wrap{
+    max-width:780px;
+    margin:0 auto;
+    padding:20px 16px 60px;
+  }
+  header.top{
+    text-align:center;
+    margin-bottom:18px;
+  }
+  header.top h1{
+    font-size:1.4rem;
+    margin:0 0 4px;
+    color:var(--primary-dark);
+  }
+  header.top p{
+    margin:0;
+    color:var(--ink-soft);
+    font-size:0.9rem;
+  }
+  .card{
+    background:var(--card);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:20px;
+    margin-bottom:16px;
+  }
+  h2{
+    font-size:1.05rem;
+    margin:0 0 12px;
+    color:var(--ink);
+  }
+  .unit-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+    gap:8px;
+    margin-bottom:6px;
+  }
+  .unit-chip{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    border:1.5px solid var(--border);
+    border-radius:10px;
+    padding:10px 12px;
+    cursor:pointer;
+    font-size:0.88rem;
+    user-select:none;
+    transition:border-color .15s, background .15s;
+  }
+  .unit-chip input{accent-color:var(--primary);}
+  .unit-chip.active{
+    border-color:var(--primary);
+    background:#eef2ff;
+  }
+  .unit-chip .cnt{
+    margin-left:auto;
+    color:var(--ink-soft);
+    font-size:0.78rem;
+  }
+  .row-actions{
+    display:flex;
+    gap:8px;
+    margin:8px 0 18px;
+  }
+  .link-btn{
+    background:none;
+    border:none;
+    color:var(--primary);
+    font-size:0.85rem;
+    cursor:pointer;
+    padding:2px 0;
+    text-decoration:underline;
+  }
+  .option-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:10px;
+  }
+  .choice-card{
+    border:1.5px solid var(--border);
+    border-radius:10px;
+    padding:12px 14px;
+    cursor:pointer;
+    font-size:0.9rem;
+    transition:border-color .15s, background .15s;
+  }
+  .choice-card:hover{border-color:var(--primary);}
+  .choice-card.selected{
+    border-color:var(--primary);
+    background:#eef2ff;
+  }
+  .choice-card strong{display:block;font-size:0.95rem;margin-bottom:2px;}
+  .choice-card span.desc{color:var(--ink-soft);font-size:0.8rem;}
+  .radio-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  .radio-pill{
+    border:1.5px solid var(--border);
+    border-radius:999px;
+    padding:8px 16px;
+    font-size:0.85rem;
+    cursor:pointer;
+  }
+  .radio-pill.active{
+    border-color:var(--primary);
+    background:var(--primary);
+    color:#fff;
+  }
+  .btn{
+    display:inline-block;
+    background:var(--primary);
+    color:#fff;
+    border:none;
+    border-radius:10px;
+    padding:12px 22px;
+    font-size:0.95rem;
+    font-weight:600;
+    cursor:pointer;
+    transition:background .15s;
+  }
+  .btn:hover{background:var(--primary-dark);}
+  .btn.secondary{
+    background:#fff;
+    color:var(--primary);
+    border:1.5px solid var(--primary);
+  }
+  .btn.secondary:hover{background:#eef2ff;}
+  .btn:disabled{opacity:0.45;cursor:not-allowed;}
+  .btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;}
+  .hidden{display:none !important;}
+
+  /* progress bar */
+  .progress-outer{
+    background:var(--border);
+    border-radius:999px;
+    height:8px;
+    overflow:hidden;
+    margin-bottom:14px;
+  }
+  .progress-inner{
+    background:var(--primary);
+    height:100%;
+    width:0%;
+    transition:width .25s;
+  }
+  .meta-row{
+    display:flex;
+    justify-content:space-between;
+    font-size:0.8rem;
+    color:var(--ink-soft);
+    margin-bottom:10px;
+  }
+
+  /* flashcards */
+  .flash-stage{
+    display:flex;
+    justify-content:center;
+    margin:8px 0 18px;
+  }
+  .flashcard{
+    width:100%;
+    max-width:520px;
+    min-height:190px;
+    border-radius:16px;
+    background:linear-gradient(135deg,#2d5bd7,#4a7bf0);
+    color:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:28px 22px;
+    font-size:1.35rem;
+    font-weight:600;
+    cursor:pointer;
+    box-shadow:var(--shadow);
+    user-select:none;
+    position:relative;
+  }
+  .flashcard .tag{
+    position:absolute;
+    top:12px;
+    left:14px;
+    font-size:0.68rem;
+    font-weight:500;
+    background:rgba(255,255,255,0.2);
+    padding:3px 9px;
+    border-radius:999px;
+    text-transform:uppercase;
+    letter-spacing:.03em;
+  }
+  .flashcard.flipped{
+    background:linear-gradient(135deg,#0f9d78,#12b98c);
+  }
+  .flashcard .hint{
+    position:absolute;
+    bottom:10px;
+    left:0;right:0;
+    font-size:0.72rem;
+    font-weight:400;
+    opacity:0.85;
+  }
+  .assess-row{
+    display:flex;
+    gap:10px;
+    justify-content:center;
+  }
+  .assess-row button{
+    flex:1;
+    max-width:220px;
+  }
+  .btn.know{background:var(--accent);}
+  .btn.know:hover{background:#0b7f61;}
+  .btn.dontknow{background:var(--danger);}
+  .btn.dontknow:hover{background:#b93636;}
+
+  /* multiple choice */
+  .mc-question{
+    text-align:center;
+    font-size:1.2rem;
+    font-weight:600;
+    padding:22px 16px;
+    background:#eef2ff;
+    border-radius:12px;
+    margin-bottom:16px;
+  }
+  .mc-option{
+    border:1.5px solid var(--border);
+    border-radius:10px;
+    padding:13px 16px;
+    cursor:pointer;
+    font-size:0.95rem;
+  }
+  .mc-option:hover{border-color:var(--primary);}
+  .mc-option.correct{
+    border-color:var(--accent);
+    background:#e5f7f1;
+    font-weight:600;
+  }
+  .mc-option.wrong{
+    border-color:var(--danger);
+    background:#fbeaea;
+  }
+  .mc-option.disabled{cursor:default;}
+
+  /* matching */
+  .match-grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:10px;
+  }
+  .match-card{
+    border:1.5px solid var(--border);
+    border-radius:10px;
+    padding:14px 10px;
+    text-align:center;
+    font-size:0.85rem;
+    cursor:pointer;
+    min-height:56px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .match-card.selected{border-color:var(--primary);background:#eef2ff;}
+  .match-card.solved{border-color:var(--accent);background:#e5f7f1;color:#0b7f61;cursor:default;}
+  .match-card.wrong{border-color:var(--danger);background:#fbeaea;}
+
+  /* end screen */
+  .stat-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:10px;
+    margin-bottom:16px;
+  }
+  .stat-box{
+    text-align:center;
+    background:#f4f6fb;
+    border-radius:10px;
+    padding:14px 8px;
+  }
+  .stat-box .num{font-size:1.4rem;font-weight:700;color:var(--primary-dark);}
+  .stat-box .lbl{font-size:0.72rem;color:var(--ink-soft);}
+  .missed-list{
+    max-height:260px;
+    overflow-y:auto;
+    border:1px solid var(--border);
+    border-radius:10px;
+  }
+  .missed-list table{width:100%;border-collapse:collapse;font-size:0.85rem;}
+  .missed-list td{padding:8px 12px;border-bottom:1px solid var(--border);}
+  .missed-list tr:last-child td{border-bottom:none;}
+
+  footer{
+    text-align:center;
+    color:var(--ink-soft);
+    font-size:0.75rem;
+    margin-top:26px;
+  }
+
+  @media (max-width:480px){
+    .flashcard{font-size:1.1rem;min-height:160px;padding:22px 16px;}
+    .mc-question{font-size:1.05rem;}
+    .stat-box .num{font-size:1.2rem;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <h1>📘 Vokabeltrainer – Legal now!</h1>
+    <p>WRF (ReNo) · Englisch für Rechtsanwalts- und Notarfachangestellte</p>
+  </header>
+
+  <!-- SETUP SCREEN -->
+  <section id="screen-setup" class="card">
+    <h2>1. Units auswählen</h2>
+    <div class="unit-grid" id="unit-grid"></div>
+    <div class="row-actions">
+      <button class="link-btn" id="btn-select-all">Alle auswählen</button>
+      <button class="link-btn" id="btn-select-none">Keine auswählen</button>
+    </div>
+
+    <h2>2. Was möchtest du üben?</h2>
+    <div class="radio-row" id="scope-row" style="margin-bottom:18px;">
+      <div class="radio-pill active" data-scope="all">Wörter &amp; Redewendungen</div>
+      <div class="radio-pill" data-scope="word">Nur Wörter</div>
+      <div class="radio-pill" data-scope="phrase">Nur Redewendungen</div>
+    </div>
+
+    <h2>3. Richtung</h2>
+    <div class="radio-row" id="dir-row" style="margin-bottom:18px;">
+      <div class="radio-pill active" data-dir="en-de">Englisch → Deutsch</div>
+      <div class="radio-pill" data-dir="de-en">Deutsch → Englisch</div>
+      <div class="radio-pill" data-dir="mixed">Gemischt</div>
+    </div>
+
+    <h2>4. Übungsform</h2>
+    <div class="option-grid" id="mode-grid">
+      <div class="choice-card" data-mode="flash">
+        <strong>🗂️ Karteikarten</strong>
+        <span class="desc">Begriff ansehen, überlegen, aufdecken, selbst einschätzen.</span>
+      </div>
+      <div class="choice-card" data-mode="mc">
+        <strong>✅ Multiple Choice</strong>
+        <span class="desc">Richtige Übersetzung aus 4 Optionen auswählen.</span>
+      </div>
+      <div class="choice-card" data-mode="match">
+        <strong>🔗 Zuordnung</strong>
+        <span class="desc">Englische und deutsche Begriffe einander zuordnen.</span>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn" id="btn-start" disabled>Training starten</button>
+    </div>
+    <p id="setup-warning" style="color:var(--danger);font-size:0.85rem;margin-top:8px;"></p>
+  </section>
+
+  <!-- FLASHCARD SCREEN -->
+  <section id="screen-flash" class="card hidden">
+    <div class="meta-row">
+      <span id="flash-progress-label"></span>
+      <span id="flash-round-label"></span>
+    </div>
+    <div class="progress-outer"><div class="progress-inner" id="flash-progress-bar"></div></div>
+    <div class="flash-stage">
+      <div class="flashcard" id="flashcard">
+        <span class="tag" id="flash-tag"></span>
+        <span id="flash-text"></span>
+        <span class="hint" id="flash-hint">Tippen zum Aufdecken</span>
+      </div>
+    </div>
+    <div class="assess-row hidden" id="assess-row">
+      <button class="btn dontknow" id="btn-dontknow">❌ Nicht gewusst</button>
+      <button class="btn know" id="btn-know">✔️ Gewusst</button>
+    </div>
+    <div class="btn-row">
+      <button class="btn secondary" id="btn-flash-exit">Zurück zur Auswahl</button>
+    </div>
+  </section>
+
+  <!-- MULTIPLE CHOICE SCREEN -->
+  <section id="screen-mc" class="card hidden">
+    <div class="meta-row">
+      <span id="mc-progress-label"></span>
+      <span id="mc-score-label"></span>
+    </div>
+    <div class="progress-outer"><div class="progress-inner" id="mc-progress-bar"></div></div>
+    <div class="mc-question" id="mc-question"></div>
+    <div class="option-grid" id="mc-options"></div>
+    <div class="btn-row">
+      <button class="btn hidden" id="btn-mc-next">Weiter</button>
+      <button class="btn secondary" id="btn-mc-exit">Zurück zur Auswahl</button>
+    </div>
+  </section>
+
+  <!-- MATCHING SCREEN -->
+  <section id="screen-match" class="card hidden">
+    <div class="meta-row">
+      <span id="match-progress-label"></span>
+      <span id="match-mistake-label"></span>
+    </div>
+    <div class="progress-outer"><div class="progress-inner" id="match-progress-bar"></div></div>
+    <div class="match-grid" id="match-grid"></div>
+    <div class="btn-row">
+      <button class="btn hidden" id="btn-match-next">Nächster Block</button>
+      <button class="btn secondary" id="btn-match-exit">Zurück zur Auswahl</button>
+    </div>
+  </section>
+
+  <!-- END SCREEN -->
+  <section id="screen-end" class="card hidden">
+    <h2 id="end-title">Ergebnis</h2>
+    <div class="stat-grid" id="end-stats"></div>
+    <div id="end-missed-wrap" class="hidden">
+      <h2>Diese Begriffe nochmal ansehen:</h2>
+      <div class="missed-list"><table id="end-missed-table"></table></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" id="btn-retry-missed">Nur diese wiederholen</button>
+      <button class="btn secondary" id="btn-restart">Neue Auswahl</button>
+    </div>
+  </section>
+
+  <footer>Legal now! – Anette König-Herick, Europa-Lehrmittel, 3. Auflage 2021 · Vokabeltrainer für den WRF-Kurs</footer>
+</div>
+
+<script>
+const VOCAB = [{"number":1,"title":"The law firm: \"Dr Schmidt, Gerber & Partners\"","pages":"6–11","entries":[{"en":"to write letters on the PC","de":"Briefe am PC schreiben","type":"phrase"},{"en":"to write emails","de":"Emails schreiben","type":"phrase"},{"en":"to welcome clients","de":"Mandanten begrüßen","type":"phrase"},{"en":"to file documents","de":"Akten abheften","type":"phrase"},{"en":"to show visitors/new trainees round the law firm","de":"Besuchern/neuen Auszubildenden die Kanzlei zeigen","type":"phrase"},{"en":"to prepare coffee/tea","de":"Kaffee/Tee kochen","type":"phrase"},{"en":"to take minutes at a meeting","de":"Protokoll in einer Besprechung schreiben","type":"phrase"},{"en":"to calculate lawyer's fees","de":"die Gebühren des Anwalts berechnen","type":"phrase"},{"en":"to answer phone calls","de":"Telefonate annehmen","type":"phrase"},{"en":"accountant","de":"Buchhalter/in","type":"word"},{"en":"administrative law","de":"Verwaltungsrecht","type":"word"},{"en":"to calculate","de":"berechnen","type":"word"},{"en":"civil law","de":"bürgerliches Recht, Zivilrecht","type":"word"},{"en":"client","de":"Mandant","type":"word"},{"en":"commercial law","de":"Handelsrecht","type":"word"},{"en":"company law","de":"Gesellschaftsrecht","type":"word"},{"en":"department","de":"Abteilung","type":"word"},{"en":"family law","de":"Familienrecht","type":"word"},{"en":"fee","de":"Gebühr","type":"word"},{"en":"to file","de":"abheften, ablegen","type":"word"},{"en":"insolvency law","de":"Insolvenzrecht","type":"word"},{"en":"labour or employment law","de":"Arbeitsrecht","type":"word"},{"en":"law firm","de":"Kanzlei","type":"word"},{"en":"lawyer, solicitor","de":"Rechtsanwalt","type":"word"},{"en":"legal secretary","de":"ReNo-Fachangestellte","type":"word"},{"en":"media law","de":"Medienrecht","type":"word"},{"en":"notary public","de":"Notar","type":"word"},{"en":"office manager","de":"Bürovorsteher/in","type":"word"},{"en":"property law","de":"Immobilienrecht","type":"word"},{"en":"receptionist","de":"Rezeptionist","type":"word"},{"en":"social law","de":"Sozialrecht","type":"word"},{"en":"to set up, to found, to establish","de":"gründen","type":"word"},{"en":"tax law","de":"Steuerrecht","type":"word"},{"en":"trainee","de":"Auszubildende/r (auch: Praktikant/in)","type":"word"},{"en":"usually","de":"üblicherweise","type":"word"},{"en":"variety","de":"Vielzahl","type":"word"}]},{"number":2,"title":"Visitors to the law firm","pages":"12–17","entries":[{"en":"Good morning/afternoon.","de":"Guten Morgen/Tag.","type":"phrase"},{"en":"How do you do? I am ...","de":"Guten Tag, ich bin ...","type":"phrase"},{"en":"How are you? My name is ...","de":"Wie geht es Ihnen? Ich heiße ...","type":"phrase"},{"en":"My name is ..., I'm fine, thank you.","de":"Ich heiße ..., mir geht es gut, danke.","type":"phrase"},{"en":"How can I help you?","de":"Wie kann ich Ihnen behilflich sein?","type":"phrase"},{"en":"I have an appointment with ...","de":"Ich habe einen Termin mit ...","type":"phrase"},{"en":"Please take a seat.","de":"Nehmen Sie bitte Platz.","type":"phrase"},{"en":"Would you like to give me your coat?","de":"Möchten Sie mir Ihren Mantel geben?","type":"phrase"},{"en":"May I introduce ...?/I'd like you to meet ... He/She is ...","de":"Darf ich Ihnen ... vorstellen? Er/Sie ist ...","type":"phrase"},{"en":"Nice/pleased to meet you.","de":"Erfreut, Sie kennenzulernen.","type":"phrase"},{"en":"Can I offer you something to drink?","de":"Kann ich Ihnen etwas zu trinken anbieten?","type":"phrase"},{"en":"Yes, a sparkling/still water, please.","de":"Ja, ein Mineral-/stilles Wasser, bitte.","type":"phrase"},{"en":"Here you are.","de":"Bitteschön.","type":"phrase"},{"en":"Thank you.","de":"Dankeschön.","type":"phrase"},{"en":"You are welcome.","de":"Bitte.","type":"phrase"},{"en":"How was your flight?","de":"Wie war Ihr Flug?","type":"phrase"},{"en":"Very comfortable.","de":"Sehr angenehm.","type":"phrase"},{"en":"We had a lot of turbulences.","de":"Wir hatten Turbulenzen.","type":"phrase"},{"en":"Did you have any trouble finding our law firm?","de":"Hatten Sie Schwierigkeiten, unsere Kanzlei zu finden?","type":"phrase"},{"en":"No, not at all.","de":"Nein, überhaupt nicht.","type":"phrase"},{"en":"Could you recommend some sights here in ...?","de":"Können Sie mir Sehenswürdigkeiten hier in ... empfehlen?","type":"phrase"},{"en":"You turn left/right at the traffic light.","de":"An der Ampel gehen Sie links/rechts.","type":"phrase"},{"en":"You take the first/second/third crossroads.","de":"Sie nehmen die erste/zweite/dritte Kreuzung.","type":"phrase"},{"en":"You'll see ... on your left/right.","de":"Sie sehen ... auf der linken/rechten Seite.","type":"phrase"},{"en":"It's about 10 minutes on foot.","de":"Sie brauchen ca. 10 Minuten zu Fuß.","type":"phrase"},{"en":"It's on the other side of the road.","de":"Es ist auf der gegenüberliegenden Straßenseite.","type":"phrase"},{"en":"Walk straight on.","de":"Gehen Sie geradeaus.","type":"phrase"},{"en":"You have to cross the street.","de":"Überqueren Sie die Straße.","type":"phrase"},{"en":"It's next to ...","de":"Es ist neben ...","type":"phrase"},{"en":"Thank you very much for your trouble, Ms/Mr ...","de":"Vielen Dank für Ihre Bemühungen, Frau/Herr ...","type":"phrase"},{"en":"airport","de":"Flughafen","type":"word"},{"en":"appointment","de":"Verabredung/Termin","type":"word"},{"en":"ATM (automated teller machine)","de":"Bankautomat","type":"word"},{"en":"to bow","de":"sich verbeugen","type":"word"},{"en":"comfortable","de":"entspannend, bequem","type":"word"},{"en":"crossroads, junction","de":"Kreuzung","type":"word"},{"en":"disease","de":"Krankheit","type":"word"},{"en":"fashion chain","de":"Einzelhandelskette","type":"word"},{"en":"flight","de":"Flug","type":"word"},{"en":"to introduce","de":"vorstellen (jdn.)","type":"word"},{"en":"managing director","de":"Geschäftsführer","type":"word"},{"en":"occasionally","de":"gelegentlich","type":"word"},{"en":"on foot","de":"zu Fuß","type":"word"},{"en":"opposite","de":"gegenüber","type":"word"},{"en":"to recommend","de":"empfehlen","type":"word"},{"en":"to seek advice","de":"Rat suchen","type":"word"},{"en":"sights","de":"Sehenswürdigkeiten","type":"word"},{"en":"sparkling water","de":"Mineralwasser","type":"word"},{"en":"staff","de":"Mitarbeiter/Belegschaft","type":"word"},{"en":"station","de":"Bahnhof","type":"word"},{"en":"still water","de":"stilles Wasser","type":"word"},{"en":"traffic lights","de":"Ampel","type":"word"}]},{"number":3,"title":"Telephoning in business / Making appointments","pages":"18–26","entries":[{"en":"Good morning/afternoon.","de":"Guten Morgen/Tag.","type":"phrase"},{"en":"My name is .../This is ... from the law firm (...)","de":"Sie sprechen mit ... der Kanzlei (...)","type":"phrase"},{"en":"Law offices of (...), ... speaking","de":"Kanzlei (...), Sie sprechen mit ...","type":"phrase"},{"en":"I'd like to talk to ...","de":"Ich würde gerne mit ... sprechen.","type":"phrase"},{"en":"Who shall I say is calling?/Could you give me your name please?","de":"Wer ist am Apparat? Würden Sie mir bitte Ihren Namen nennen?","type":"phrase"},{"en":"Could you please spell your name?","de":"Könnten Sie bitte Ihren Namen buchstabieren?","type":"phrase"},{"en":"What can I do for you?","de":"Was kann ich für Sie tun?","type":"phrase"},{"en":"May I ask why you are calling?/Could you please tell me what it's about?","de":"Darf ich fragen, worum es sich handelt?","type":"phrase"},{"en":"I'd like to discuss ...","de":"Ich würde gern ... besprechen.","type":"phrase"},{"en":"Is Mr (...) available perhaps?","de":"Ist Herr (...) zu erreichen?","type":"phrase"},{"en":"Could you hold the line please?","de":"Bleiben Sie bitte am Apparat?","type":"phrase"},{"en":"Thank you for holding.","de":"Danke, dass Sie gewartet haben.","type":"phrase"},{"en":"I'll put you through.","de":"Ich verbinde Sie jetzt.","type":"phrase"},{"en":"The line is engaged.","de":"Die Leitung ist besetzt.","type":"phrase"},{"en":"I'm afraid the line is still busy.","de":"Ich fürchte, die Leitung ist noch immer besetzt.","type":"phrase"},{"en":"The line is free now.","de":"Die Leitung ist jetzt frei.","type":"phrase"},{"en":"Mr/Ms (...) is not available at the moment.","de":"Herr/Frau (...) ist zur Zeit nicht erreichbar.","type":"phrase"},{"en":"I'm afraid Mr/Ms (...) is in a meeting.","de":"Ich fürchte, Herr/Frau (...) ist in einer Besprechung.","type":"phrase"},{"en":"Mr/Ms (...) is not in the office.","de":"Herr/Frau (...) ist außer Haus.","type":"phrase"},{"en":"Would you like to leave a message?","de":"Möchten Sie eine Nachricht hinterlassen?","type":"phrase"},{"en":"I'd like to arrange an appointment with ...","de":"Ich würde gern einen Termin mit ... vereinbaren.","type":"phrase"},{"en":"When would it be convenient?","de":"Wann würde es Ihnen passen?","type":"phrase"},{"en":"Would ... suit you?","de":"Würde Ihnen ... passen?","type":"phrase"},{"en":"Can you make it on ... at ...?","de":"Schaffen Sie es ... um ... Uhr?","type":"phrase"},{"en":"I'd like to postpone/reschedule an appointment.","de":"Ich würde gern einen Termin verschieben.","type":"phrase"},{"en":"That would be fine.","de":"Das wäre schön.","type":"phrase"},{"en":"accountant","de":"Buchhalter/in","type":"word"},{"en":"to arrange","de":"vereinbaren","type":"word"},{"en":"automatic debt collection procedure","de":"gerichtliches Mahnverfahren","type":"word"},{"en":"available","de":"erreichbar, zu sprechen","type":"word"},{"en":"case","de":"Fall","type":"word"},{"en":"engaged/busy","de":"besetzt","type":"word"},{"en":"to enter","de":"eingeben (auf dem PC)","type":"word"},{"en":"expenses","de":"Auslagen","type":"word"},{"en":"extension","de":"Durchwahl","type":"word"},{"en":"meeting","de":"Besprechung","type":"word"},{"en":"message","de":"Nachricht","type":"word"},{"en":"outstanding","de":"ausstehend, offen","type":"word"},{"en":"pet shop","de":"Tierhandlung","type":"word"},{"en":"to postpone/reschedule","de":"verschieben (zeitlich)","type":"word"},{"en":"recently","de":"kürzlich, neulich","type":"word"},{"en":"recipient","de":"Empfänger (des Telefonats)","type":"word"},{"en":"setting up a company","de":"Firmengründung","type":"word"},{"en":"to suit","de":"passen","type":"word"},{"en":"suitable","de":"geeignet, passend","type":"word"},{"en":"VAT (value added tax)","de":"Mehrwertsteuer","type":"word"},{"en":"voice mail/answering machine","de":"Anrufbeantworter","type":"word"},{"en":"Yours sincerely, faithfully","de":"Mit freundlichen Grüßen","type":"word"}]},{"number":4,"title":"Letter of formal notice","pages":"27–44","entries":[{"en":"to abbreviate","de":"abkürzen","type":"word"},{"en":"postal code","de":"Postleitzahl","type":"word"},{"en":"body of the letter","de":"Brieftext","type":"word"},{"en":"capital letter","de":"Großbuchstabe","type":"word"},{"en":"complimentary close","de":"Abschluss-/Abschiedsformel","type":"word"},{"en":"Dear Sir or Madam","de":"Sehr geehrte Damen und Herren (UK)","type":"word"},{"en":"Dear Mr/Ms","de":"Sehr geehrte(r) Herr/Frau ... (UK)","type":"word"},{"en":"Dear Mr./Ms.:","de":"Sehr geehrte(r) Herr/Frau ... (US)","type":"word"},{"en":"enclosure","de":"Anlage","type":"word"},{"en":"to indicate","de":"andeuten","type":"word"},{"en":"inside address","de":"Empfängeradresse","type":"word"},{"en":"Ladies and Gentlemen:","de":"Sehr geehrte Damen und Herren (US)","type":"word"},{"en":"letterhead","de":"Briefkopf","type":"word"},{"en":"opening salutation","de":"Begrüßungsformel","type":"word"},{"en":"to precede","de":"vorangehen","type":"word"},{"en":"pre-printed","de":"vorgedruckt","type":"word"},{"en":"recipient","de":"Empfänger","type":"word"},{"en":"references","de":"Ihr/Unser Zeichen","type":"word"},{"en":"respectively","de":"bzw.","type":"word"},{"en":"signature block","de":"Unterzeichnerblock","type":"word"},{"en":"signatory","de":"Unterzeichner","type":"word"},{"en":"Sincerely yours","de":"Mit freundlichen Grüßen (US)","type":"word"},{"en":"subject line","de":"Betreffzeile","type":"word"},{"en":"sufficient","de":"ausreichend","type":"word"},{"en":"Yours faithfully/sincerely","de":"Mit freundlichen Grüßen (UK)","type":"word"},{"en":"With best regards","de":"Mit freundlichen Grüßen (US)","type":"word"},{"en":"Please find enclosed our client care letter.","de":"Beigefügt erhalten Sie unsere Mandatsvereinbarung.","type":"phrase"},{"en":"Please sign and return the power of attorney/remuneration agreement as soon as possible.","de":"Bitte senden Sie die unterschriebene Vollmacht/Vergütungsvereinbarung schnellstmöglich zurück.","type":"phrase"},{"en":"Thank you for instructing us in the above matter.","de":"Danke, dass Sie uns in der obigen Angelegenheit beauftragt haben.","type":"phrase"},{"en":"Our law offices/law firm (...) act for/represent (...).","de":"Unsere Kanzlei (...) vertritt (...).","type":"phrase"},{"en":"We act on behalf of ...","de":"Wir vertreten ...","type":"phrase"},{"en":"We have been given power of attorney.","de":"Uns ist eine entsprechende Vollmacht erteilt worden.","type":"phrase"},{"en":"We are writing in relation to, concerning (...)","de":"Wir schreiben wegen ...","type":"phrase"},{"en":"We have been instructed in relation to, concerning ...","de":"Wir sind beauftragt worden wegen ...","type":"phrase"},{"en":"We have been instructed in the following matter:","de":"Wir sind wegen folgender Angelegenheit beauftragt:","type":"phrase"},{"en":"It seems that ...","de":"Es scheint, dass ...","type":"phrase"},{"en":"According to our records ...","de":"Gemäß unseren Unterlagen ...","type":"phrase"},{"en":"The claim/invoice was due to be paid on (...) at the latest.","de":"Die Forderung/Rechnung war am (...) spätestens fällig.","type":"phrase"},{"en":"The invoice has not been settled yet.","de":"Die Rechnung ist noch nicht bezahlt worden.","type":"phrase"},{"en":"The account has not been balanced so far.","de":"Das Konto ist bis jetzt noch nicht ausgeglichen worden.","type":"phrase"},{"en":"... although a reminder was sent on (...)","de":"... obwohl am (...) eine Mahnung verschickt wurde","type":"phrase"},{"en":"We will give you a last opportunity to pay the amount due plus interest","de":"Wir geben Ihnen eine letzte Gelegenheit, den fälligen Betrag zzgl. Zinsen zu zahlen.","type":"phrase"},{"en":"... within ... days of the date of this letter","de":"... innerhalb von ... Tagen ab dem Datum dieses Briefes","type":"phrase"},{"en":"Please pay into our account stated below.","de":"Bitte zahlen Sie auf unser u. a. Konto.","type":"phrase"},{"en":"Should you fail to meet the above deadline, we reserve the right to take legal action.","de":"Sollten Sie die o. a. Frist fruchtlos verstreichen lassen, behalten wir uns das Recht vor, gerichtliche Schritte einzuleiten.","type":"phrase"},{"en":"... we will recommend our client to start legal proceedings against you","de":"... werden wir unserem Mandanten empfehlen, ein Gerichtsverfahren gegen Sie einzuleiten","type":"phrase"},{"en":"... to file a suit","de":"... Klage einreichen","type":"phrase"},{"en":"Please note that we will also hold you liable for our fees as detailed separately.","de":"Bitte beachten Sie, dass Sie auch unsere Kosten, die separat aufgeführt sind, zu erstatten haben.","type":"phrase"},{"en":"according to","de":"gemäß","type":"word"},{"en":"aluminium rims","de":"Alu-Felgen","type":"word"},{"en":"to act for","de":"handeln für, vertreten","type":"word"},{"en":"approach","de":"Ansatz","type":"word"},{"en":"to avoid legal proceedings","de":"ein Gerichtsverfahren vermeiden","type":"word"},{"en":"to balance","de":"ausgleichen","type":"word"},{"en":"client care letter","de":"Mandatsvereinbarung","type":"word"},{"en":"Commercial Register","de":"Handelsregister","type":"word"},{"en":"to conclude a contract","de":"einen Vertrag abschließen","type":"word"},{"en":"creditor","de":"Gläubiger","type":"word"},{"en":"damage","de":"Schaden","type":"word"},{"en":"deadline","de":"(letzte) Frist","type":"word"},{"en":"debtor","de":"Schuldner","type":"word"},{"en":"electrical drilling machine","de":"elektrische Bohrmaschine","type":"word"},{"en":"to file a suit","de":"Klage einreichen","type":"word"},{"en":"general partner","de":"Komplementär","type":"word"},{"en":"to inflame","de":"entfachen, entflammen","type":"word"},{"en":"internship","de":"Praktikum","type":"word"},{"en":"initially","de":"anfänglich","type":"word"},{"en":"in relation to, concerning","de":"betreffend, wegen","type":"word"},{"en":"to instruct","de":"beauftragen","type":"word"},{"en":"invoice","de":"Rechnung","type":"word"},{"en":"late payment interest/default interest","de":"Verzugszinsen","type":"word"},{"en":"liable","de":"haftbar, verpflichtet","type":"word"},{"en":"letter of formal notice/of demand","de":"anwaltliches Aufforderungsschreiben","type":"word"},{"en":"limited partner","de":"Kommanditist","type":"word"},{"en":"litigation","de":"Gerichtsverfahren, Prozess","type":"word"},{"en":"managing director","de":"Geschäftsführer","type":"word"},{"en":"to maintain","de":"aufrechterhalten","type":"word"},{"en":"matter","de":"Angelegenheit","type":"word"},{"en":"to meet a deadline","de":"eine Frist einhalten","type":"word"},{"en":"opportunity","de":"Gelegenheit","type":"word"},{"en":"to owe","de":"(Geld) schulden","type":"word"},{"en":"partial payment","de":"Teilzahlung","type":"word"},{"en":"particular","de":"bestimmt, besonders","type":"word"},{"en":"partner","de":"Gesellschafter","type":"word"},{"en":"power of attorney","de":"Vollmacht","type":"word"},{"en":"purchases","de":"Einkäufe","type":"word"},{"en":"receipt","de":"Quittung, Bon, Empfangsbestätigung","type":"word"},{"en":"to recommend","de":"empfehlen","type":"word"},{"en":"to remain outstanding","de":"offen/unbezahlt bleiben","type":"word"},{"en":"remittance","de":"Überweisung","type":"word"},{"en":"remuneration agreement","de":"Vergütungsvereinbarung","type":"word"},{"en":"represented by","de":"vertreten durch","type":"word"},{"en":"Residents' Registration Office","de":"Einwohnermeldeamt","type":"word"},{"en":"saw","de":"Säge","type":"word"},{"en":"serious","de":"ernsthaft","type":"word"},{"en":"to settle","de":"begleichen (eine Rechnung)","type":"word"},{"en":"subsequently","de":"nachfolgend","type":"word"},{"en":"to take legal action","de":"rechtliche/gerichtliche Schritte einleiten","type":"word"},{"en":"unnecessary","de":"überflüssig, nicht notwendig","type":"word"},{"en":"urgent","de":"dringend","type":"word"}]},{"number":5,"title":"Debt collection procedure","pages":"45–64","entries":[{"en":"amount due","de":"fälliger Betrag","type":"word"},{"en":"application","de":"Antrag","type":"word"},{"en":"as stipulated","de":"wie vereinbart","type":"word"},{"en":"automated debt collection procedure","de":"gerichtliches Mahnverfahren","type":"word"},{"en":"civil court","de":"Zivilgericht","type":"word"},{"en":"claim","de":"Anspruch, Forderung","type":"word"},{"en":"claimant","de":"Antragsteller","type":"word"},{"en":"to clear an account","de":"ein Konto ausgleichen","type":"word"},{"en":"collection agency","de":"Inkassobüro","type":"word"},{"en":"considerable","de":"beträchtlich","type":"word"},{"en":"corporation","de":"Firma","type":"word"},{"en":"court of jurisdiction, venue","de":"Gerichtsstand","type":"word"},{"en":"deadline","de":"Frist","type":"word"},{"en":"debt collection","de":"Zahlungseinzug, Inkasso","type":"word"},{"en":"defendant","de":"Antragsgegner","type":"word"},{"en":"dispute","de":"Streitigkeit","type":"word"},{"en":"enforceable title","de":"Vollstreckungstitel","type":"word"},{"en":"enforcement proceedings","de":"Zwangsvollstreckung","type":"word"},{"en":"equipment","de":"Ausrüstung","type":"word"},{"en":"European Order for Payment","de":"Europäischer Zahlungsbefehl","type":"word"},{"en":"form","de":"Formular","type":"word"},{"en":"hint","de":"Hinweis","type":"word"},{"en":"i.e.","de":"d.h.","type":"word"},{"en":"to issue","de":"ausstellen","type":"word"},{"en":"judgement, court ruling","de":"Urteil","type":"word"},{"en":"legal entity","de":"juristische Person","type":"word"},{"en":"legal proceedings","de":"Prozess, Gerichtsverfahren","type":"word"},{"en":"to lodge a statement of opposition","de":"Einspruch einlegen","type":"word"},{"en":"to meet obligations","de":"(Zahlungs-)Verpflichtungen nachkommen","type":"word"},{"en":"out of court","de":"außergerichtlich","type":"word"},{"en":"to overlook","de":"übersehen","type":"word"},{"en":"to point out","de":"hinweisen auf","type":"word"},{"en":"to press sb.","de":"jd. drängen","type":"word"},{"en":"to receive a declaration of enforceability order","de":"einen Vollstreckungsbescheid erhalten","type":"word"},{"en":"to receive a collection order","de":"einen Mahnbescheid erhalten","type":"word"},{"en":"to reject","de":"ablehnen, verwerfen","type":"word"},{"en":"request","de":"Bitte, Aufforderung","type":"word"},{"en":"resemblance","de":"Ähnlichkeit","type":"word"},{"en":"respective","de":"jeweilig(e)","type":"word"},{"en":"to settle an invoice","de":"eine Rechnung begleichen","type":"word"},{"en":"small claims","de":"geringfügige Forderungen","type":"word"},{"en":"to submit a defence","de":"Widerspruch einlegen","type":"word"},{"en":"success","de":"Erfolg","type":"word"},{"en":"to supply","de":"(be)liefern","type":"word"},{"en":"to take no action","de":"nichts unternehmen","type":"word"},{"en":"total value","de":"Gesamtwert","type":"word"},{"en":"to transfer","de":"weiterleiten, überweisen","type":"word"},{"en":"VAT included","de":"einschließlich USt, MWSt","type":"word"}]},{"number":6,"title":"Legal proceedings","pages":"65–90","entries":[{"en":"We will apply to order the defendant (to) ...","de":"Wir werden beantragen, den Beklagten zu verurteilen (zu) ...","type":"phrase"},{"en":"... to pay ... € plus ... % default interest/interest at a statutory rate of ...%","de":"... € plus ...% Verzugszinsen/gesetzlicher Zinsen in Höhe von ...%","type":"phrase"},{"en":"... to pay all costs related to the proceedings","de":"... alle Verfahrenskosten zu tragen","type":"phrase"},{"en":"... to rule that the judgement be provisionally enforceable","de":"... zu beschließen, dass das Urteil vorläufig vollstreckbar ist","type":"phrase"},{"en":"By judgement of (...), Düsseldorf Local Court granted your claim.","de":"Mit Urteil vom (...) hat das AG Düsseldorf Ihrer Klage stattgegeben.","type":"phrase"},{"en":"By judgement of (...), Düsseldorf Local Court denied your claim.","de":"Mit Urteil vom (...) hat das AG Düsseldorf Ihre Klage abgewiesen.","type":"phrase"},{"en":"By judgement of (...), Düsseldorf Regional Court awarded 6,500.00 €.","de":"Mit Urteil vom (...) hat das LG Düsseldorf 6.500,00 € stattgegeben.","type":"phrase"},{"en":"By order of (...), Düsseldorf Local Court granted/denied your petition.","de":"Mit Beschluss vom (...) hat das AG Düsseldorf Ihrem/n Antrag stattgegeben/abgelehnt.","type":"phrase"},{"en":"We are pleased to advise you that Düsseldorf Labour Court has granted the claim.","de":"Wir freuen uns, Ihnen mitteilen zu können, dass das Arbeitsgericht Düsseldorf der Klage stattgegeben hat.","type":"phrase"},{"en":"We are sorry to inform you that Düsseldorf Regional Court has denied the claim.","de":"Es tut uns leid, Ihnen mitteilen zu müssen, dass das LG Düsseldorf die Klage abgewiesen hat.","type":"phrase"},{"en":"The other party has missed the deadline.","de":"Der Gegner hat die Frist versäumt.","type":"phrase"},{"en":"The other party has paid ... €.","de":"Der Gegner hat ... € gezahlt.","type":"phrase"},{"en":"The other party has to bear the costs of our services/all costs related to the legal proceedings.","de":"Der Gegner muss die Kosten unserer Inanspruchnahme/alle Verfahrenskosten tragen.","type":"phrase"},{"en":"Thank you for instructing us.","de":"Vielen Dank für die Beauftragung.","type":"phrase"},{"en":"This concludes the matter.","de":"Die Angelegenheit ist damit abgeschlossen.","type":"phrase"},{"en":"Please do not hesitate to contact us if you have any further questions.","de":"Für etwaige Rückfragen stehen wir Ihnen jederzeit gerne zur Verfügung.","type":"phrase"},{"en":"We look forward to being of service to you in the future.","de":"Wir würden Ihnen auch in Zukunft gern mit unseren Diensten zur Verfügung stehen.","type":"phrase"},{"en":"We look forward to working for you again in future.","de":"Wir freuen uns darauf, auch in Zukunft wieder für Sie tätig zu werden.","type":"phrase"},{"en":"administrative court","de":"Verwaltungsgericht","type":"word"},{"en":"agreeable","de":"einvernehmlich, annehmbar","type":"word"},{"en":"to allocate","de":"zuweisen","type":"word"},{"en":"appeal","de":"Rechtsmittel","type":"word"},{"en":"application","de":"(Klage-)Antrag","type":"word"},{"en":"bailiff","de":"Gerichtsvollzieher","type":"word"},{"en":"to bear costs","de":"Kosten tragen","type":"word"},{"en":"caption","de":"Rubrum","type":"word"},{"en":"to charge property","de":"Immobilien belasten","type":"word"},{"en":"claim form","de":"Klage-/Anspruchsformular","type":"word"},{"en":"claimant/plaintiff","de":"Kläger/in, Antragsteller/in","type":"word"},{"en":"competent court","de":"zuständiges Gericht","type":"word"},{"en":"consequently","de":"folglich","type":"word"},{"en":"court claim","de":"Forderung vor einem ordentlichen Gericht","type":"word"},{"en":"customs","de":"Zölle","type":"word"},{"en":"cross-border","de":"grenzüberschreitend","type":"word"},{"en":"to deduct money from wages","de":"eine Lohn-/Gehaltspfändung vornehmen, vom Lohn abziehen","type":"word"},{"en":"defendant","de":"Beklagte/r, Antragsgegner/in","type":"word"},{"en":"to defend the case","de":"sich gegen den Anspruch wehren","type":"word"},{"en":"to deny a claim","de":"eine Klage abweisen","type":"word"},{"en":"evidence","de":"Beweis","type":"word"},{"en":"equivalent","de":"gleichbedeutender Begriff","type":"word"},{"en":"extent","de":"Ausmaß","type":"word"},{"en":"to be faced with","de":"sich gegenüber sehen, konfrontiert sein mit","type":"word"},{"en":"to facilitate","de":"erleichtern","type":"word"},{"en":"Federal Constitutional Court","de":"Bundesverfassungsgericht","type":"word"},{"en":"Federal Court of Justice","de":"Bundesgerichtshof","type":"word"},{"en":"Federal Finance Court","de":"Bundesfinanzhof","type":"word"},{"en":"Federal Labour Court","de":"Bundesarbeitsgericht","type":"word"},{"en":"Federal Social Court","de":"Bundessozialgericht","type":"word"},{"en":"Finance Court","de":"Finanzgericht","type":"word"},{"en":"to freeze assets","de":"Guthaben sperren","type":"word"},{"en":"to grant a claim","de":"einer Klage stattgeben","type":"word"},{"en":"to hesitate","de":"zögern","type":"word"},{"en":"higher regional court","de":"Oberlandesgericht","type":"word"},{"en":"to highlight","de":"hervorheben","type":"word"},{"en":"to institute legal proceedings","de":"Klage erheben, ein Gerichtsverfahren einleiten","type":"word"},{"en":"Labour Court","de":"Arbeitsgericht","type":"word"},{"en":"lawsuit","de":"Prozess","type":"word"},{"en":"legal expenses","de":"Rechtskosten","type":"word"},{"en":"Local Court","de":"Amtsgericht","type":"word"},{"en":"medium-sized","de":"mittelständisch","type":"word"},{"en":"movable assets","de":"bewegliches Vermögen","type":"word"},{"en":"negotiation","de":"Verhandlung","type":"word"},{"en":"... of the date of service","de":"... ab Zustellungsdatum","type":"word"},{"en":"to order","de":"hier: verurteilen","type":"word"},{"en":"to owe","de":"schulden","type":"word"},{"en":"plaintiff/claimant","de":"Kläger/in, auch: Antragsteller/in","type":"word"},{"en":"proceedings","de":"Prozess/Verfahren","type":"word"},{"en":"to provide for","de":"vorsehen","type":"word"},{"en":"provisionally enforceable","de":"vorläufig vollstreckbar","type":"word"},{"en":"to recover","de":"erlangen","type":"word"},{"en":"Regional Court, County Court","de":"Landgericht","type":"word"},{"en":"to rule","de":"beschließen","type":"word"},{"en":"small claims procedure","de":"Bagatellverfahren","type":"word"},{"en":"Social Court","de":"Sozialgericht","type":"word"},{"en":"statement of claim","de":"Klageschrift","type":"word"},{"en":"statutory rate","de":"gesetzlicher Zinssatz","type":"word"},{"en":"to take court action","de":"prozessieren, verklagen","type":"word"},{"en":"therefore","de":"deshalb","type":"word"},{"en":"unfounded","de":"unbegründet","type":"word"}]},{"number":7,"title":"Legal fees","pages":"91–102","entries":[{"en":"Please find enclosed our bill.","de":"Unsere Kostennote befindet sich in der Anlage.","type":"phrase"},{"en":"Please pay the amount due ... by ... into our account with the XY Bank, IBAN ..., BIC ...","de":"Bitte zahlen Sie den Betrag bis zum ... auf unser Konto bei der XY Bank, IBAN ..., BIC ...","type":"phrase"},{"en":"For advisory work we charge on a time basis.","de":"Beratungstätigkeiten rechnen wir auf Basis einer Zeitvergütung ab.","type":"phrase"},{"en":"Our rate per hour is ... € plus expenses, plus VAT.","de":"Unser Stundensatz beträgt ... € zzgl. Auslagen und USt./MWSt.","type":"phrase"},{"en":"For out-of-court work we charge on the basis of a remuneration agreement.","de":"Außergerichtliche Angelegenheiten rechnen wir auf Basis einer Vergütungsvereinbarung ab.","type":"phrase"},{"en":"For litigation we charge on the basis of the Lawyers' Remuneration Act.","de":"Gerichtliche Angelegenheiten rechnen wir auf RVG-Basis ab.","type":"phrase"},{"en":"Our fees are calculated on the basis of ...","de":"Unsere Gebühren berechnen sich nach ...","type":"phrase"},{"en":"The statutory fees are based on the claim value.","de":"Die gesetzlichen Gebühren basieren auf dem Gegenstandswert.","type":"phrase"},{"en":"The value of the claim must be considered.","de":"Der Gegenstandswert muss berücksichtigt werden.","type":"phrase"},{"en":"We require advance payment/a retainer.","de":"Wir fordern einen Vorschuss.","type":"phrase"},{"en":"If you have any queries, please do not hesitate to contact us.","de":"Falls Sie Fragen haben, zögern Sie nicht, sich mit uns in Verbindung zu setzen.","type":"phrase"},{"en":"advance payment, retainer","de":"Vorschuss","type":"word"},{"en":"claim value","de":"Gegenstandswert/Streitwert","type":"word"},{"en":"to consider","de":"berücksichtigen","type":"word"},{"en":"court fees","de":"Gerichtskosten","type":"word"},{"en":"expenses","de":"Auslagen","type":"word"},{"en":"fee for attending a hearing, procedural fee","de":"Terminsgebühr","type":"word"},{"en":"fee for commencing proceedings, procedural fee","de":"Verfahrensgebühr","type":"word"},{"en":"fee for settling a case","de":"Einigungsgebühr","type":"word"},{"en":"figure, number","de":"Zahl, Ziffer","type":"word"},{"en":"flat fee","de":"Pauschalvergütung, Pauschale","type":"word"},{"en":"hourly, time fee","de":"Stunden-/Zeitvergütung","type":"word"},{"en":"initial consultation","de":"Erstberatung","type":"word"},{"en":"Lawyers' Remuneration Act","de":"Rechtsanwalts Vergütungs Gesetz (RVG)","type":"word"},{"en":"legal fees","de":"gesetzliche Gebühren","type":"word"},{"en":"Litigation Cost Act","de":"Gerichtskosten Gesetz (GKG)","type":"word"},{"en":"private limited company, Ltd","de":"GmbH (UK)","type":"word"},{"en":"queries","de":"Fragen","type":"word"},{"en":"respective","de":"entsprechend","type":"word"},{"en":"statutory","de":"gesetzlich","type":"word"},{"en":"statutory cap","de":"gesetzliche Kappungsgrenze","type":"word"},{"en":"technical term","de":"Fachbegriff","type":"word"},{"en":"total amount","de":"Gesamtbetrag","type":"word"},{"en":"without charge","de":"kostenlos, ohne Berechnung","type":"word"}]}];
+
+// ---------- state ----------
+let state = {
+  selectedUnits: new Set(VOCAB.map(u => u.number)),
+  scope: 'all',
+  dir: 'en-de',
+  mode: null,
+};
+
+let session = null; // set when a training run starts
+
+// ---------- setup screen ----------
+const unitGrid = document.getElementById('unit-grid');
+VOCAB.forEach(u => {
+  const chip = document.createElement('label');
+  chip.className = 'unit-chip active';
+  chip.innerHTML = `<input type="checkbox" checked data-unit="${u.number}">`
+    + `Unit ${u.number}: ${u.title}`
+    + `<span class="cnt">${u.entries.length}</span>`;
+  unitGrid.appendChild(chip);
+  const cb = chip.querySelector('input');
+  cb.addEventListener('change', () => {
+    if (cb.checked) { state.selectedUnits.add(u.number); chip.classList.add('active'); }
+    else { state.selectedUnits.delete(u.number); chip.classList.remove('active'); }
+    validateSetup();
+  });
+});
+
+document.getElementById('btn-select-all').addEventListener('click', () => {
+  document.querySelectorAll('#unit-grid input').forEach(cb => { cb.checked = true; cb.dispatchEvent(new Event('change')); });
+});
+document.getElementById('btn-select-none').addEventListener('click', () => {
+  document.querySelectorAll('#unit-grid input').forEach(cb => { cb.checked = false; cb.dispatchEvent(new Event('change')); });
+});
+
+document.querySelectorAll('#scope-row .radio-pill').forEach(pill => {
+  pill.addEventListener('click', () => {
+    document.querySelectorAll('#scope-row .radio-pill').forEach(p => p.classList.remove('active'));
+    pill.classList.add('active');
+    state.scope = pill.dataset.scope;
+    validateSetup();
+  });
+});
+
+document.querySelectorAll('#dir-row .radio-pill').forEach(pill => {
+  pill.addEventListener('click', () => {
+    document.querySelectorAll('#dir-row .radio-pill').forEach(p => p.classList.remove('active'));
+    pill.classList.add('active');
+    state.dir = pill.dataset.dir;
+  });
+});
+
+document.querySelectorAll('#mode-grid .choice-card').forEach(card => {
+  card.addEventListener('click', () => {
+    document.querySelectorAll('#mode-grid .choice-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    state.mode = card.dataset.mode;
+    validateSetup();
+  });
+});
+
+function buildPool() {
+  let pool = [];
+  VOCAB.forEach(u => {
+    if (!state.selectedUnits.has(u.number)) return;
+    u.entries.forEach(e => {
+      if (state.scope !== 'all' && e.type !== state.scope) return;
+      pool.push({ en: e.en, de: e.de, unit: u.number });
+    });
+  });
+  return pool;
+}
+
+function validateSetup() {
+  const pool = buildPool();
+  const warn = document.getElementById('setup-warning');
+  const startBtn = document.getElementById('btn-start');
+  let msg = '';
+  if (pool.length === 0) msg = 'Bitte mindestens eine Unit mit Inhalten auswählen.';
+  else if (state.mode === 'mc' && pool.length < 4) msg = 'Für Multiple Choice werden mindestens 4 Begriffe benötigt.';
+  else if (state.mode === 'match' && pool.length < 4) msg = 'Für die Zuordnung werden mindestens 4 Begriffe benötigt.';
+  else if (!state.mode) msg = 'Bitte eine Übungsform auswählen.';
+  warn.textContent = msg;
+  startBtn.disabled = !!msg;
+}
+validateSetup();
+
+document.getElementById('btn-start').addEventListener('click', () => {
+  const pool = buildPool();
+  startSession(pool);
+});
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function pickDirection() {
+  if (state.dir === 'mixed') return Math.random() < 0.5 ? 'en-de' : 'de-en';
+  return state.dir;
+}
+
+function showScreen(id) {
+  ['screen-setup','screen-flash','screen-mc','screen-match','screen-end'].forEach(s => {
+    document.getElementById(s).classList.toggle('hidden', s !== id);
+  });
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function startSession(pool, missedOnly) {
+  session = {
+    pool: shuffle(pool),
+    mode: state.mode,
+    missed: [],
+    correctFirstTry: 0,
+    total: pool.length,
+  };
+  if (state.mode === 'flash') startFlash();
+  else if (state.mode === 'mc') startMc();
+  else if (state.mode === 'match') startMatch();
+}
+
+// ---------- FLASHCARDS ----------
+let flashState = null;
+function startFlash() {
+  flashState = {
+    queue: session.pool.map((e,i) => ({...e, dir: pickDirection()})),
+    round: 1,
+    idx: 0,
+    total: session.pool.length,
+    doneCount: 0,
+    flipped: false,
+  };
+  showScreen('screen-flash');
+  renderFlash();
+}
+function renderFlash() {
+  const card = document.getElementById('flashcard');
+  const assessRow = document.getElementById('assess-row');
+  const item = flashState.queue[flashState.idx];
+  flashState.flipped = false;
+  card.classList.remove('flipped');
+  assessRow.classList.add('hidden');
+  document.getElementById('flash-hint').textContent = 'Tippen zum Aufdecken';
+  const front = item.dir === 'en-de' ? item.en : item.de;
+  document.getElementById('flash-tag').textContent = item.dir === 'en-de' ? 'EN' : 'DE';
+  document.getElementById('flash-text').textContent = front;
+  document.getElementById('flash-progress-label').textContent = `Karte ${flashState.doneCount + 1} von ${flashState.total}`;
+  document.getElementById('flash-round-label').textContent = flashState.round > 1 ? `Runde ${flashState.round} (Wiederholung)` : '';
+  document.getElementById('flash-progress-bar').style.width = Math.round((flashState.doneCount / flashState.total) * 100) + '%';
+}
+document.getElementById('flashcard').addEventListener('click', () => {
+  if (flashState.flipped) return;
+  const item = flashState.queue[flashState.idx];
+  const back = item.dir === 'en-de' ? item.de : item.en;
+  document.getElementById('flash-text').textContent = back;
+  document.getElementById('flash-tag').textContent = item.dir === 'en-de' ? 'DE' : 'EN';
+  document.getElementById('flash-hint').textContent = '';
+  document.getElementById('flashcard').classList.add('flipped');
+  document.getElementById('assess-row').classList.remove('hidden');
+  flashState.flipped = true;
+});
+function flashAnswer(knew) {
+  const item = flashState.queue[flashState.idx];
+  if (!knew) session.missed.push({en:item.en, de:item.de, unit:item.unit});
+  flashState.doneCount++;
+  flashState.idx++;
+  if (flashState.idx >= flashState.queue.length) {
+    // finished this pass; check if we need a repeat round of missed-in-this-pass items
+    flashState.idx = 0;
+    // build next queue only from newly missed items not yet requeued... simplify: end session
+    endFlash();
+    return;
+  }
+  renderFlash();
+}
+document.getElementById('btn-know').addEventListener('click', () => flashAnswer(true));
+document.getElementById('btn-dontknow').addEventListener('click', () => flashAnswer(false));
+document.getElementById('btn-flash-exit').addEventListener('click', () => showScreen('screen-setup'));
+
+function endFlash() {
+  const correct = session.total - session.missed.length;
+  showEnd({
+    title: 'Karteikarten – Ergebnis',
+    stats: [
+      {num: correct, lbl:'Gewusst'},
+      {num: session.missed.length, lbl:'Nicht gewusst'},
+      {num: session.total, lbl:'Gesamt'},
+    ],
+    missed: session.missed,
+  });
+}
+
+// ---------- MULTIPLE CHOICE ----------
+let mcState = null;
+function startMc() {
+  mcState = { idx: 0, score: 0, total: session.pool.length, answered:false };
+  showScreen('screen-mc');
+  renderMc();
+}
+function renderMc() {
+  const item = session.pool[mcState.idx];
+  const dir = pickDirection();
+  item._dir = dir;
+  const question = dir === 'en-de' ? item.en : item.de;
+  const correctAns = dir === 'en-de' ? item.de : item.en;
+
+  document.getElementById('mc-question').textContent = question;
+  document.getElementById('mc-progress-label').textContent = `Frage ${mcState.idx + 1} von ${mcState.total}`;
+  document.getElementById('mc-score-label').textContent = `Punkte: ${mcState.score}`;
+  document.getElementById('mc-progress-bar').style.width = Math.round((mcState.idx / mcState.total) * 100) + '%';
+
+  // distractors
+  const others = session.pool.filter((_, i) => i !== mcState.idx);
+  const distractorPool = shuffle(others).map(o => dir === 'en-de' ? o.de : o.en).filter(v => v !== correctAns);
+  const uniqueDistractors = [...new Set(distractorPool)].slice(0, 3);
+  const options = shuffle([correctAns, ...uniqueDistractors]);
+
+  const optWrap = document.getElementById('mc-options');
+  optWrap.innerHTML = '';
+  mcState.answered = false;
+  document.getElementById('btn-mc-next').classList.add('hidden');
+  options.forEach(opt => {
+    const div = document.createElement('div');
+    div.className = 'mc-option';
+    div.textContent = opt;
+    div.addEventListener('click', () => {
+      if (mcState.answered) return;
+      mcState.answered = true;
+      const isCorrect = opt === correctAns;
+      div.classList.add(isCorrect ? 'correct' : 'wrong');
+      if (isCorrect) mcState.score++;
+      else {
+        session.missed.push({en:item.en, de:item.de, unit:item.unit});
+        [...optWrap.children].forEach(c => { if (c.textContent === correctAns) c.classList.add('correct'); });
+      }
+      [...optWrap.children].forEach(c => c.classList.add('disabled'));
+      document.getElementById('btn-mc-next').classList.remove('hidden');
+    });
+    optWrap.appendChild(div);
+  });
+}
+document.getElementById('btn-mc-next').addEventListener('click', () => {
+  mcState.idx++;
+  if (mcState.idx >= mcState.total) {
+    document.getElementById('mc-progress-bar').style.width = '100%';
+    endMc();
+    return;
+  }
+  renderMc();
+});
+document.getElementById('btn-mc-exit').addEventListener('click', () => showScreen('screen-setup'));
+
+function endMc() {
+  showEnd({
+    title: 'Multiple Choice – Ergebnis',
+    stats: [
+      {num: mcState.score, lbl:'Richtig'},
+      {num: mcState.total - mcState.score, lbl:'Falsch'},
+      {num: Math.round((mcState.score / mcState.total) * 100) + '%', lbl:'Quote'},
+    ],
+    missed: session.missed,
+  });
+}
+
+// ---------- MATCHING ----------
+let matchState = null;
+const MATCH_BATCH = 6;
+function startMatch() {
+  matchState = {
+    pairs: session.pool,
+    batchStart: 0,
+    mistakes: 0,
+    selected: null,
+    solvedInBatch: 0,
+  };
+  showScreen('screen-match');
+  renderMatchBatch();
+}
+function renderMatchBatch() {
+  const batch = matchState.pairs.slice(matchState.batchStart, matchState.batchStart + MATCH_BATCH);
+  matchState.currentBatch = batch;
+  matchState.solvedInBatch = 0;
+  matchState.selected = null;
+
+  let cards = [];
+  batch.forEach((item, i) => {
+    cards.push({ text: item.en, pairId: i, lang: 'en' });
+    cards.push({ text: item.de, pairId: i, lang: 'de' });
+  });
+  cards = shuffle(cards);
+
+  const grid = document.getElementById('match-grid');
+  grid.innerHTML = '';
+  document.getElementById('btn-match-next').classList.add('hidden');
+  document.getElementById('match-progress-label').textContent =
+    `Begriffe ${matchState.batchStart + 1}–${matchState.batchStart + batch.length} von ${matchState.pairs.length}`;
+  document.getElementById('match-mistake-label').textContent = `Fehler: ${matchState.mistakes}`;
+  document.getElementById('match-progress-bar').style.width = Math.round((matchState.batchStart / matchState.pairs.length) * 100) + '%';
+
+  cards.forEach(c => {
+    const div = document.createElement('div');
+    div.className = 'match-card';
+    div.textContent = c.text;
+    div.dataset.pairId = c.pairId;
+    div.dataset.lang = c.lang;
+    div.addEventListener('click', () => onMatchClick(div, c));
+    grid.appendChild(div);
+  });
+}
+function onMatchClick(div, c) {
+  if (div.classList.contains('solved')) return;
+  if (matchState.selected && matchState.selected.div === div) return;
+
+  if (!matchState.selected) {
+    div.classList.add('selected');
+    matchState.selected = { div, c };
+    return;
+  }
+  const first = matchState.selected;
+  if (first.c.lang === c.lang) {
+    // same language, switch selection
+    first.div.classList.remove('selected');
+    div.classList.add('selected');
+    matchState.selected = { div, c };
+    return;
+  }
+  if (first.c.pairId === c.pairId) {
+    first.div.classList.remove('selected');
+    first.div.classList.add('solved');
+    div.classList.add('solved');
+    matchState.selected = null;
+    matchState.solvedInBatch++;
+    if (matchState.solvedInBatch === matchState.currentBatch.length) {
+      matchState.batchStart += MATCH_BATCH;
+      document.getElementById('match-progress-bar').style.width = Math.round((matchState.batchStart / matchState.pairs.length) * 100) + '%';
+      if (matchState.batchStart >= matchState.pairs.length) {
+        setTimeout(endMatch, 400);
+      } else {
+        document.getElementById('btn-match-next').classList.remove('hidden');
+      }
+    }
+  } else {
+    matchState.mistakes++;
+    const item = matchState.pairs[first.c.pairId];
+    session.missed.push({en:item.en, de:item.de, unit:item.unit});
+    div.classList.add('wrong');
+    first.div.classList.add('wrong');
+    document.getElementById('match-mistake-label').textContent = `Fehler: ${matchState.mistakes}`;
+    setTimeout(() => {
+      div.classList.remove('wrong', 'selected');
+      first.div.classList.remove('wrong', 'selected');
+    }, 500);
+    matchState.selected = null;
+  }
+}
+document.getElementById('btn-match-next').addEventListener('click', renderMatchBatch);
+document.getElementById('btn-match-exit').addEventListener('click', () => showScreen('screen-setup'));
+
+function endMatch() {
+  const uniqueMissed = [];
+  const seen = new Set();
+  session.missed.forEach(m => {
+    const key = m.en + '|' + m.de;
+    if (!seen.has(key)) { seen.add(key); uniqueMissed.push(m); }
+  });
+  session.missed = uniqueMissed;
+  showEnd({
+    title: 'Zuordnung – Ergebnis',
+    stats: [
+      {num: matchState.pairs.length, lbl:'Paare'},
+      {num: matchState.mistakes, lbl:'Fehlversuche'},
+      {num: session.missed.length, lbl:'Schwierige Begriffe'},
+    ],
+    missed: session.missed,
+  });
+}
+
+// ---------- END SCREEN ----------
+function showEnd({title, stats, missed}) {
+  document.getElementById('end-title').textContent = title;
+  const statGrid = document.getElementById('end-stats');
+  statGrid.innerHTML = '';
+  stats.forEach(s => {
+    const box = document.createElement('div');
+    box.className = 'stat-box';
+    box.innerHTML = `<div class="num">${s.num}</div><div class="lbl">${s.lbl}</div>`;
+    statGrid.appendChild(box);
+  });
+
+  const missedWrap = document.getElementById('end-missed-wrap');
+  const retryBtn = document.getElementById('btn-retry-missed');
+  if (missed && missed.length > 0) {
+    missedWrap.classList.remove('hidden');
+    retryBtn.classList.remove('hidden');
+    const table = document.getElementById('end-missed-table');
+    table.innerHTML = missed.map(m => `<tr><td>${escapeHtml(m.en)}</td><td>${escapeHtml(m.de)}</td></tr>`).join('');
+    retryBtn.onclick = () => {
+      const pool = missed.map(m => ({en:m.en, de:m.de, unit:m.unit}));
+      startSession(pool);
+    };
+  } else {
+    missedWrap.classList.add('hidden');
+    retryBtn.classList.add('hidden');
+  }
+  showScreen('screen-end');
+}
+document.getElementById('btn-restart').addEventListener('click', () => showScreen('screen-setup'));
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+</script>
+</body>
+</html>
